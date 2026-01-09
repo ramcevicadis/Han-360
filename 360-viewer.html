@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>360° Virtual Tour - Amir-Agin Han XVII vek</title>
+    
+    <!-- Pannellum CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: #000000;
+            overflow: hidden;
+        }
+
+        #panorama {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .title-section {
+            flex: 1;
+        }
+
+        .title {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            color: #d4af37;
+            font-size: 13px;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        .close-btn {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: none;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.1);
+        }
+
+        /* Scene Switcher */
+        .scene-switcher {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .scene-btn {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Work Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .scene-btn:hover {
+            background: rgba(0,0,0,0.85);
+            border-color: rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .scene-btn.active {
+            background: rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+            color: #d4af37;
+            font-weight: 600;
+        }
+
+        .scene-icon {
+            display: inline-block;
+            font-size: 20px;
+            margin-right: 6px;
+        }
+
+        /* Bottom Controls */
+        .bottom-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            padding: 30px 20px 20px;
+            z-index: 1000;
+        }
+
+        .controls-grid {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .control-btn {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ffffff;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: 'Work Sans', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+            color: #d4af37;
+        }
+
+        /* Instructions */
+        .instructions {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(212, 175, 55, 0.5);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90%;
+            width: 400px;
+            z-index: 2000;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .instructions.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -40%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .instructions h2 {
+            color: #d4af37;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .instructions p {
+            color: #ffffff;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .instructions-list {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .instruction-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .got-it-btn {
+            background: #d4af37;
+            color: #000000;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Work Sans', sans-serif;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .got-it-btn:hover {
+            background: #c29d2f;
+            transform: scale(1.05);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(212, 175, 55, 0.2);
+            border-top-color: #d4af37;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #d4af37;
+            font-size: 16px;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .title {
+                font-size: 16px;
+            }
+
+            .scene-switcher {
+                top: 90px;
+                flex-direction: column;
+                gap: 8px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .scene-btn {
+                padding: 12px 18px;
+                font-size: 13px;
+                min-width: 160px;
+            }
+
+            .control-btn {
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+
+            .instructions {
+                padding: 24px;
+                max-width: calc(100% - 40px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loading">
+        <div class="loader"></div>
+        <div class="loading-text">Učitavanje panorame...</div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions" id="instructions">
+        <h2>🏛️ Razgledanje Hana</h2>
+        
+        <div class="instructions-list">
+            <div class="instruction-item">
+                <div class="instruction-icon">📱</div>
+                <div>Pomeri telefon oko sebe</div>
+            </div>
+            <div class="instruction-item">
+                <div class="instruction-icon">👆</div>
+                <div>Swipe prstom da se okrećeš</div>
+            </div>
+            <div class="instruction-item">
+                <div class="instruction-icon">🔄</div>
+                <div>Klikni dugmad gore za drugi sprat</div>
+            </div>
+            <div class="instruction-item">
+                <div class="instruction-icon">🔍</div>
+                <div>Pinch za zoom</div>
+            </div>
+        </div>
+
+        <p style="font-size: 13px; opacity: 0.8;">
+            Vidi kako je han izgledao u XVII veku!
+        </p>
+
+        <button class="got-it-btn" onclick="closeInstructions()">Kreni! ✓</button>
+    </div>
+
+    <!-- 360 Panorama -->
+    <div id="panorama"></div>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="title-section">
+            <div class="title">🏛️ Amir-Agin Han</div>
+            <div class="subtitle" id="scene-title">Prizemlje - Štala XVII vek</div>
+        </div>
+        <button class="close-btn" onclick="closeViewer()" title="Zatvori">×</button>
+    </div>
+
+    <!-- Scene Switcher -->
+    <div class="scene-switcher">
+        <button class="scene-btn active" onclick="switchScene('prizemlje')" id="btn-prizemlje">
+            <span class="scene-icon">🐪</span>
+            Prizemlje - Štala
+        </button>
+        <button class="scene-btn" onclick="switchScene('gornji')" id="btn-gornji">
+            <span class="scene-icon">🛍️</span>
+            Gornji Sprat - Trgovina
+        </button>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="bottom-controls">
+        <div class="controls-grid">
+            <button class="control-btn active" id="gyro-btn" onclick="toggleGyroscope()">
+                📱 Gyroscope
+            </button>
+            <button class="control-btn" onclick="toggleFullscreen()">
+                ⛶ Fullscreen
+            </button>
+            <button class="control-btn" onclick="resetView()">
+                🔄 Reset
+            </button>
+            <button class="control-btn" onclick="showInstructions()">
+                ❓ Pomoć
+            </button>
+        </div>
+    </div>
+
+    <!-- Pannellum JS -->
+    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+    <script>
+        let viewer;
+        let gyroEnabled = true;
+        let currentScene = 'prizemlje';
+
+        const scenes = {
+            prizemlje: {
+                panorama: 'panoramas/prizemlje.jpg',
+                title: 'Prizemlje - Štala XVII vek',
+                pitch: 0,
+                yaw: 0
+            },
+            gornji: {
+                panorama: 'panoramas/gornji-sprat.jpg',
+                title: 'Gornji Sprat - Trgovina XVII vek',
+                pitch: 10,
+                yaw: 0
+            }
+        };
+
+        // Initialize Viewer
+        document.addEventListener('DOMContentLoaded', function() {
+            viewer = pannellum.viewer('panorama', {
+                "type": "equirectangular",
+                "panorama": scenes.prizemlje.panorama,
+                "autoLoad": true,
+                "autoRotate": -2,
+                "autoRotateInactivityDelay": 4000,
+                "showControls": false,
+                "orientationOnByDefault": true,
+                "compass": false,
+                "hfov": 100,
+                "pitch": 0,
+                "yaw": 0,
+                "minHfov": 50,
+                "maxHfov": 120,
+                "friction": 0.15
+            });
+
+            viewer.on('load', function() {
+                setTimeout(function() {
+                    document.getElementById('loading').classList.add('hidden');
+                }, 500);
+            });
+
+            // Show instructions after 2 seconds
+            setTimeout(function() {
+                showInstructions();
+            }, 2500);
+        });
+
+        function switchScene(sceneName) {
+            currentScene = sceneName;
+            const scene = scenes[sceneName];
+            
+            // Update active button
+            document.querySelectorAll('.scene-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('btn-' + sceneName).classList.add('active');
+            
+            // Update title
+            document.getElementById('scene-title').textContent = scene.title;
+            
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            
+            // Destroy old viewer and create new one
+            viewer.destroy();
+            
+            viewer = pannellum.viewer('panorama', {
+                "type": "equirectangular",
+                "panorama": scene.panorama,
+                "autoLoad": true,
+                "autoRotate": -2,
+                "autoRotateInactivityDelay": 4000,
+                "showControls": false,
+                "orientationOnByDefault": gyroEnabled,
+                "compass": false,
+                "hfov": 100,
+                "pitch": scene.pitch,
+                "yaw": scene.yaw,
+                "minHfov": 50,
+                "maxHfov": 120,
+                "friction": 0.15
+            });
+            
+            viewer.on('load', function() {
+                document.getElementById('loading').classList.add('hidden');
+            });
+        }
+
+        function closeInstructions() {
+            document.getElementById('instructions').classList.add('hidden');
+        }
+
+        function showInstructions() {
+            document.getElementById('instructions').classList.remove('hidden');
+        }
+
+        function toggleGyroscope() {
+            gyroEnabled = !gyroEnabled;
+            
+            if (gyroEnabled) {
+                viewer.startOrientation();
+                document.getElementById('gyro-btn').classList.add('active');
+            } else {
+                viewer.stopOrientation();
+                document.getElementById('gyro-btn').classList.remove('active');
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function resetView() {
+            const scene = scenes[currentScene];
+            viewer.setPitch(scene.pitch);
+            viewer.setYaw(scene.yaw);
+            viewer.setHfov(100);
+        }
+
+        function closeViewer() {
+            if (confirm('Zatvoriš 360° prikaz?')) {
+                window.history.back();
+            }
+        }
+
+        // Hide instructions on click outside
+        document.addEventListener('click', function(e) {
+            const instructions = document.getElementById('instructions');
+            if (e.target === instructions) {
+                closeInstructions();
+            }
+        });
+    </script>
+</body>
+</html>
